@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basketball Shot Map</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#0b1220;color:#e5eaf2;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.panel{background:#131e30;border:1px solid #26364d;border-radius:16px}.muted{color:#93a4ba}
+.btn{border:1px solid #34465f;border-radius:10px;padding:9px 13px;font-weight:650;background:#1d2b40;transition:.15s}.btn:hover{background:#293b55}.btn.active{background:#0f766e;border-color:#2dd4bf;color:white}.btn.primary{background:#0f766e;border-color:#0f766e}.btn.danger{background:#7f1d1d;border-color:#991b1b}
+.field{width:100%;background:#0c1626;border:1px solid #34465f;border-radius:9px;padding:9px;color:#f8fafc;min-width:0}
+.tab{padding:10px 16px;border-radius:10px;color:#a9b8ca;font-weight:700}.tab.active{background:#0f766e;color:white}
+.court{position:relative;width:100%;aspect-ratio:1.65;background:#c9824d;border:5px solid #f4e7d7;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.court:before{content:"";position:absolute;left:50%;top:0;height:48%;width:36%;transform:translateX(-50%);border:2px solid #fff4e8;border-top:0}
+.court:after{content:"";position:absolute;left:50%;top:0;width:36%;aspect-ratio:1;border:2px solid #fff4e8;border-radius:50%;transform:translateY(-50%)}
+.court-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.marker{position:absolute;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;border:2px solid white;display:grid;place-items:center;font-size:12px;font-weight:900;z-index:4;cursor:pointer;box-shadow:0 1px 5px #0008}
+.marker.make{background:#22c55e;color:#06230f}.marker.miss{background:#ef4444;color:white}.marker.selected{outline:3px solid #facc15;outline-offset:2px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;background:#1a2940}td,th{padding:11px 12px;border-bottom:1px solid #26364d}tbody tr:hover{background:#1a2940}
+.stat{background:#0c1626;border:1px solid #26364d;border-radius:12px;padding:13px}.stat strong{display:block;font-size:23px;margin-top:3px}
+@media(max-width:700px){.court{aspect-ratio:1.2}.marker{width:19px;height:19px}.hide-mobile{display:none}}
+</style></head>
+<body class="min-h-screen">
+<div class="max-w-7xl mx-auto p-3 sm:p-6">
+<header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+ <div><div class="text-xs uppercase tracking-[.2em] text-teal-400 font-bold">Basketball tools</div><h1 class="text-2xl sm:text-3xl font-black tracking-tight">Shot Map <span class="text-teal-400">+</span> Passing</h1><p class="muted text-sm mt-1">A simple game-day shot and passing tracker</p></div>
+ <div class="flex flex-wrap gap-2"><button class="btn" onclick="exportBackup()">Export backup</button><label class="btn cursor-pointer">Import backup<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"></label><span id="saveStatus" class="text-xs muted self-center px-2">Saved locally</span></div>
+</header>
+<nav class="flex gap-2 p-1 panel mb-5 w-fit"><button class="tab active" data-page="shots" onclick="showPage('shots')">Shot Map</button><button class="tab" data-page="passing" onclick="showPage('passing')">Passing</button><button class="tab" data-page="stats" onclick="showPage('stats')">Statistics</button></nav>
+
+<section id="page-shots">
+<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,.8fr)] gap-4">
+ <div class="panel p-3 sm:p-5">
+  <div class="flex flex-wrap justify-between gap-3 items-center mb-4"><div><h2 class="font-bold text-lg">Interactive shot map</h2><p class="muted text-xs">Choose a player and shot result, then tap the court.</p></div><button class="btn" onclick="undoShot()">Undo last shot</button></div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+   <label class="text-xs muted">Active player<select id="activePlayer" class="field mt-1" onchange="renderAll()"></select></label>
+   <label class="text-xs muted">Shot type<select id="shotType" class="field mt-1"><option value="2PT">2-pointer</option><option value="3PT">3-pointer</option><option value="Layup">Layup (2 points)</option></select></label>
+   <label class="text-xs muted">Result<select id="shotResult" class="field mt-1"><option value="make">Made</option><option value="miss">Missed</option></select></label>
+  </div>
+  <div class="flex flex-wrap gap-2 mb-3"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
+  <div id="court" class="court" aria-label="Basketball half court" onclick="courtClick(event)">
+   <svg class="court-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M3 0 V57 C3 112 97 112 97 57 V0" fill="none" stroke="#fff4e8" stroke-width="1.1"/><path d="M39 0 V48 H61 V0" fill="none" stroke="#fff4e8" stroke-width="1"/><path d="M39 48 A11 11 0 0 0 61 48" fill="none" stroke="#fff4e8" stroke-width="1"/><path d="M43 4 H57" stroke="#fff4e8" stroke-width="2"/><circle cx="50" cy="7" r="3.5" fill="none" stroke="#fff4e8" stroke-width="1"/></svg>
+   <div id="markers"></div>
+  </div>
+  <div class="flex flex-wrap gap-4 text-xs muted mt-3"><span><i class="inline-block w-3 h-3 rounded-full bg-green-500 mr-1"></i>Made</span><span><i class="inline-block w-3 h-3 rounded-full bg-red-500 mr-1"></i>Missed</span><span>Tap a marker to edit or delete it.</span></div>
+ </div>
+ <aside class="panel p-4">
+  <h2 class="font-bold text-lg mb-1">Selected shot</h2><p class="muted text-xs mb-4">Select a dot on the court to change its details.</p>
+  <div id="shotEditor" class="space-y-3"><p class="muted text-sm">No shot selected.</p></div>
+  <hr class="border-slate-700 my-5">
+  <h3 class="font-bold mb-3">Current player</h3><div id="playerQuickStats" class="grid grid-cols-2 gap-2"></div>
+  <div class="mt-4"><label class="text-xs muted">Edit player name<input id="playerName" class="field mt-1" placeholder="Player name" onchange="renamePlayer()"></label></div>
+ </aside>
+</div>
+<div class="panel p-4 mt-4"><div class="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 class="font-bold">Shot log</h2><p class="muted text-xs">All recorded attempts for the selected player.</p></div><button class="btn danger" onclick="clearPlayerShots()">Clear this player's shots</button></div><div class="overflow-x-auto"><table><thead><tr><th>Player</th><th>Shot</th><th>Result</th><th>Details</th><th></th></tr></thead><tbody id="shotLog"></tbody></table></div></div>
+</section>
+
+<section id="page-passing" class="hidden">
+<div class="grid grid-cols-1 lg:grid-cols-[minmax(280px,.8fr)_minmax(0,1.5fr)] gap-4">
+ <div class="panel p-4 sm:p-5"><h2 class="font-bold text-lg">Record a pass</h2><p class="muted text-xs mb-4">Choose the passer, receiver, court locations, and outcome.</p>
+  <div class="space-y-3">
+   <label class="block text-xs muted">Passer<select id="passFrom" class="field mt-1"></select></label>
+   <label class="block text-xs muted">Receiver<select id="passTo" class="field mt-1"></select></label>
+   <label class="block text-xs muted">Pass started from<select id="passFromLoc" class="field mt-1"><option>Backcourt</option><option>Top of key</option><option>Left wing</option><option>Right wing</option><option>Left corner</option><option>Right corner</option><option>Paint</option><option>Baseline</option></select></label>
+   <label class="block text-xs muted">Pass went to<select id="passToLoc" class="field mt-1"><option>Paint</option><option>Top of key</option><option>Left wing</option><option>Right wing</option><option>Left corner</option><option>Right corner</option><option>Backcourt</option><option>Baseline</option></select></label>
+   <label class="block text-xs muted">Outcome<select id="passOutcome" class="field mt-1"><option value="Completed">Completed</option><option value="Intercepted">Intercepted</option><option value="Out of bounds">Out of bounds</option></select></label>
+   <button class="btn primary w-full" onclick="addPass()">+ Add pass</button>
+  </div>
+ </div>
+ <div class="panel p-4"><div class="flex justify-between items-center gap-2 mb-3"><div><h2 class="font-bold text-lg">Passing log</h2><p class="muted text-xs">Every recorded pass, with quick delete.</p></div><button class="btn" onclick="undoPass()">Undo last</button></div><div id="passSummary" class="grid grid-cols-3 gap-2 mb-3"></div><div class="overflow-x-auto"><table><thead><tr><th>Passer</th><th>Receiver</th><th>From</th><th>To</th><th>Outcome</th><th></th></tr></thead><tbody id="passLog"></tbody></table></div></div>
+</div>
+</section>
+
+<section id="page-stats" class="hidden">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h2 class="text-xl font-bold">Game statistics</h2><p class="muted text-sm">Updates automatically as you add or edit shots and passes.</p></div><button class="btn" onclick="exportBackup()">Download stats backup</button></div>
+<div id="teamCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4"></div>
+<div class="panel p-3 sm:p-4 mb-4"><h3 class="font-bold mb-3">Player shooting stats</h3><div class="overflow-x-auto"><table><thead><tr><th>Player</th><th>PTS</th><th>FG</th><th>FG%</th><th>2PT</th><th>2P%</th><th>3PT</th><th>3P%</th><th>Layups</th><th>Fadeaways</th><th>Contested</th></tr></thead><tbody id="playerStats"></tbody></table></div></div>
+<div class="panel p-3 sm:p-4"><h3 class="font-bold mb-3">Player passing stats</h3><div class="overflow-x-auto"><table><thead><tr><th>Player</th><th>Passes made</th><th>Completed</th><th>Intercepted</th><th>Completion %</th></tr></thead><tbody id="passingStats"></tbody></table></div></div>
+</section>
+<footer class="text-center text-xs muted py-6">Basketball Shot Map · 12-player roster · Your data stays in this browser unless you export it.</footer>
+</div>
+<script>
+const STORE='basketNewShotMap_v1';
+const blankPlayer=i=>({id:i+1,num:i+1,name:'Player '+(i+1),shots:[]});
+let players=Array.from({length:12},(_,i)=>blankPlayer(i));
+let passes=[],selectedShotId=null,options={fadeaway:false,contested:false},shotCounter=1;
+function save(){try{localStorage.setItem(STORE,JSON.stringify({version:1,players,passes,shotCounter}));document.getElementById('saveStatus').textContent='Saved locally';}catch(e){document.getElementById('saveStatus').textContent='Could not save';}}
+function player(id){return players.find(p=>p.id===Number(id));}
+function showPage(page){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));document.getElementById('page-'+page).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===page));renderAll();}
+function toggleOption(k){options[k]=!options[k];renderOptions();}
+function clearOptions(){options={fadeaway:false,contested:false};renderOptions();}
+function renderOptions(){document.getElementById('fadeBtn').textContent='Fadeaway: '+(options.fadeaway?'On':'Off');document.getElementById('contestBtn').textContent='Contested: '+(options.contested?'On':'Off');document.getElementById('fadeBtn').classList.toggle('active',options.fadeaway);document.getElementById('contestBtn').classList.toggle('active',options.contested);}
+function courtClick(e){if(e.target.closest('.marker'))return;const r=document.getElementById('court').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;const p=player(document.getElementById('activePlayer').value);if(!p)return;const type=document.getElementById('shotType').value;const is3=type==='3PT';const shot={id:shotCounter++,x,y,type,make:document.getElementById('shotResult').value==='make',fadeaway:options.fadeaway,contested:options.contested};p.shots.push(shot);selectedShotId=shot.id;save();renderAll();}
+function selectShot(id){selectedShotId=Number(id);renderAll();}
+function currentShot(){const p=player(document.getElementById('activePlayer').value);return p?.shots.find(s=>s.id===selectedShotId);}
+function updateShot(key,value){const s=currentShot();if(!s)return;s[key]=value;save();renderAll();}
+function deleteShot(id){const p=player(document.getElementById('activePlayer').value);if(!p)return;p.shots=p.shots.filter(s=>s.id!==Number(id));if(selectedShotId===Number(id))selectedShotId=null;save();renderAll();}
+function undoShot(){const p=player(document.getElementById('activePlayer').value);if(!p?.shots.length)return;p.shots.pop();selectedShotId=null;save();renderAll();}
+function clearPlayerShots(){const p=player(document.getElementById('activePlayer').value);if(!p||!p.shots.length)return;if(!confirm('Delete all shots for '+p.name+'?'))return;p.shots=[];selectedShotId=null;save();renderAll();}
+function renamePlayer(){const p=player(document.getElementById('activePlayer').value);if(!p)return;const v=document.getElementById('playerName').value.trim();if(v)p.name=v;save();renderAll();}
+function stats(p){const a=p.shots, made=a.filter(s=>s.make), twos=a.filter(s=>s.type!=='3PT'),threes=a.filter(s=>s.type==='3PT'),layups=a.filter(s=>s.type==='Layup');return {fga:a.length,fgm:made.length,pts:made.reduce((n,s)=>n+(s.type==='3PT'?3:2),0),twoA:twos.length,twoM:twos.filter(s=>s.make).length,threeA:threes.length,threeM:threes.filter(s=>s.make).length,layups:layups.length,fade:a.filter(s=>s.fadeaway).length,cont:a.filter(s=>s.contested).length};}
+function pct(m,a){return a?(100*m/a).toFixed(1)+'%':'—';}
+function renderAll(){const active=document.getElementById('activePlayer');const old=active.value;active.innerHTML=players.map(p=>'<option value="'+p.id+'">#'+p.num+' · '+esc(p.name)+'</option>').join('');if(players.some(p=>String(p.id)===old))active.value=old;const p=player(active.value)||players[0];active.value=p.id;
+ const opts=players.map(x=>'<option value="'+x.id+'">#'+x.num+' · '+esc(x.name)+'</option>').join('');['passFrom','passTo'].forEach(id=>{const el=document.getElementById(id),v=el.value;el.innerHTML=opts;if(players.some(x=>String(x.id)===v))el.value=v;});if(document.getElementById('passFrom').value===document.getElementById('passTo').value)document.getElementById('passTo').value=players[1].id;
+ renderCourt(p);renderShotLog(p);renderEditor(p);renderQuick(p);renderPasses();renderStats();renderOptions();document.getElementById('playerName').value=p.name;}
+function renderCourt(p){document.getElementById('markers').innerHTML=p.shots.map(s=>'<button class="marker '+(s.make?'make':'miss')+' '+(s.id===selectedShotId?'selected':'')+'" style="left:'+s.x+'%;top:'+s.y+'%" title="'+(s.make?'Made':'Missed')+' '+s.type+'" onclick="event.stopPropagation();selectShot('+s.id+')">'+(s.make?'✓':'×')+'</button>').join('');}
+function renderEditor(p){const s=p.shots.find(x=>x.id===selectedShotId),box=document.getElementById('shotEditor');if(!s){box.innerHTML='<p class="muted text-sm">No shot selected. Tap a marker to edit it.</p>';return;}box.innerHTML='<div class="text-sm font-semibold">Shot #'+s.id+'</div><label class="block text-xs muted">Shot type<select class="field mt-1" onchange="updateShot(\'type\',this.value)"><option '+(s.type==='2PT'?'selected':'')+'>2PT</option><option '+(s.type==='3PT'?'selected':'')+'>3PT</option><option '+(s.type==='Layup'?'selected':'')+'>Layup</option></select></label><label class="block text-xs muted">Result<select class="field mt-1" onchange="updateShot(\'make\',this.value===\'true\')"><option value="true" '+(s.make?'selected':'')+'>Made</option><option value="false" '+(!s.make?'selected':'')+'>Missed</option></select></label><div class="flex gap-2"><button class="btn '+(s.fadeaway?'active':'')+'" onclick="updateShot(\'fadeaway\',!currentShot().fadeaway)">Fadeaway</button><button class="btn '+(s.contested?'active':'')+'" onclick="updateShot(\'contested\',!currentShot().contested)">Contested</button></div><button class="btn danger w-full" onclick="deleteShot('+s.id+')">Delete shot</button>';}
+function renderQuick(p){const s=stats(p);document.getElementById('playerQuickStats').innerHTML=[['Points',s.pts],['FG',s.fgm+'/'+s.fga],['FG%',pct(s.fgm,s.fga)],['3P%',pct(s.threeM,s.threeA)]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');}
+function renderShotLog(p){document.getElementById('shotLog').innerHTML=p.shots.slice().reverse().map(s=>'<tr><td>'+esc(p.name)+'</td><td>'+s.type+'</td><td><span class="'+(s.make?'text-green-400':'text-red-400')+' font-bold">'+(s.make?'Made':'Missed')+'</span></td><td>'+(s.fadeaway?'Fadeaway · ':'')+(s.contested?'Contested':'—')+'</td><td><button class="btn text-xs" onclick="selectShot('+s.id+')">Edit</button></td></tr>').join('')||'<tr><td colspan="5" class="muted">No shots recorded for this player yet.</td></tr>';}
+function addPass(){const from=Number(document.getElementById('passFrom').value),to=Number(document.getElementById('passTo').value);if(from===to){alert('Choose two different players.');return;}passes.push({id:Date.now()+Math.random(),from,to,fromLoc:document.getElementById('passFromLoc').value,toLoc:document.getElementById('passToLoc').value,outcome:document.getElementById('passOutcome').value});save();renderAll();}
+function deletePass(id){passes=passes.filter(x=>x.id!==Number(id));save();renderAll();}
+function undoPass(){if(passes.length){passes.pop();save();renderAll();}}
+function renderPasses(){const done=passes.filter(x=>x.outcome==='Completed').length,inter=passes.filter(x=>x.outcome==='Intercepted').length;document.getElementById('passSummary').innerHTML=[['Total',passes.length],['Completed',done],['Intercepted',inter]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');document.getElementById('passLog').innerHTML=passes.slice().reverse().map(x=>'<tr><td>'+person(x.from)+'</td><td>'+person(x.to)+'</td><td>'+esc(x.fromLoc)+'</td><td>'+esc(x.toLoc)+'</td><td>'+esc(x.outcome)+'</td><td><button class="btn text-xs" onclick="deletePass('+x.id+')">Delete</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">No passes recorded yet.</td></tr>';}
+function person(id){const p=player(id);return p?'#'+p.num+' · '+esc(p.name):'Unknown';}
+function renderStats(){const all=players.flatMap(p=>p.shots.map(s=>({...s,player:p}))),made=all.filter(s=>s.make),three=all.filter(s=>s.type==='3PT'),completed=passes.filter(x=>x.outcome==='Completed').length;const pts=made.reduce((n,s)=>n+(s.type==='3PT'?3:2),0);document.getElementById('teamCards').innerHTML=[['Team points',pts],['Shots',all.length],['FG%',pct(made.length,all.length)],['Pass completion',pct(completed,passes.length)]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');document.getElementById('playerStats').innerHTML=players.map(p=>{const s=stats(p);return '<tr><td class="font-semibold">#'+p.num+' · '+esc(p.name)+'</td><td>'+s.pts+'</td><td>'+s.fgm+'/'+s.fga+'</td><td>'+pct(s.fgm,s.fga)+'</td><td>'+s.twoM+'/'+s.twoA+'</td><td>'+pct(s.twoM,s.twoA)+'</td><td>'+s.threeM+'/'+s.threeA+'</td><td>'+pct(s.threeM,s.threeA)+'</td><td>'+s.layups+'</td><td>'+s.fade+'</td><td>'+s.cont+'</td></tr>';}).join('');document.getElementById('passingStats').innerHTML=players.map(p=>{const sent=passes.filter(x=>x.from===p.id),c=sent.filter(x=>x.outcome==='Completed').length,i=sent.filter(x=>x.outcome==='Intercepted').length;return '<tr><td class="font-semibold">#'+p.num+' · '+esc(p.name)+'</td><td>'+sent.length+'</td><td>'+c+'</td><td>'+i+'</td><td>'+pct(c,sent.length)+'</td></tr>';}).join('');}
+function exportBackup(){const data={app:'Basketball Shot Map',version:1,exportedAt:new Date().toISOString(),players,passes,shotCounter};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='basketball-shot-map-backup.json';a.click();URL.revokeObjectURL(url);}
+function importBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.players)||d.players.length!==12||!Array.isArray(d.passes))throw Error('This file is not a compatible 12-player shot map backup.');players=d.players.map((p,i)=>({...blankPlayer(i),...p,shots:Array.isArray(p.shots)?p.shots:[]}));passes=d.passes;shotCounter=Number(d.shotCounter)||1;selectedShotId=null;save();renderAll();alert('Backup imported successfully.');}catch(err){alert('Could not import backup: '+err.message);}e.target.value='';};reader.readAsText(file);}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+try{const raw=localStorage.getItem(STORE);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.players)&&d.players.length===12){players=d.players.map((p,i)=>({...blankPlayer(i),...p,shots:Array.isArray(p.shots)?p.shots:[]}));passes=Array.isArray(d.passes)?d.passes:[];shotCounter=Number(d.shotCounter)||1;}}}catch(e){}
+renderAll();
+</script></body></html>
