@@ -39,18 +39,20 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
   <div class="flex flex-wrap gap-2 mb-3"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
   <div id="court" class="court" aria-label="Basketball half court" onclick="courtClick(event)">
    <svg class="court-lines" viewBox="0 0 500 250" preserveAspectRatio="none">
-    <!-- High-school-style basket-end court: standard rectangular lane and free-throw circle -->
-    <g stroke="#fff4e8" stroke-width="2.4" fill="none">
+    <!-- Basket-end high school court markings -->
+    <g stroke="#fff4e8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
      <path d="M0 0 H500 M0 0 V250 M500 0 V250"/>
-     <!-- Three-point line -->
+     <!-- Three-point line: straight corner sections and a broad arc -->
      <path d="M30 0 V142 C75 230 425 230 470 142 V0"/>
-     <!-- Paint / lane: 12-foot-wide key extending 19 feet from the baseline -->
+     <!-- Standard rectangular lane -->
      <path d="M190 0 V112 H310 V0"/>
-     <!-- Free-throw circle centered on the foul line -->
-     <circle cx="250" cy="112" r="60"/>
-     <!-- Backboard and hoop -->
-     <path d="M220 31 H280" stroke-width="4"/>
-     <circle cx="250" cy="52.5" r="7.5"/>
+     <!-- Free-throw circle: solid inside the lane, dashed outside -->
+     <path d="M190 112 A60 60 0 0 0 310 112"/>
+     <path d="M310 112 A60 60 0 0 0 190 112" stroke-dasharray="7 7"/>
+     <!-- Backboard at the baseline end; rim projects a short distance into court -->
+     <path d="M222 15 H278" stroke-width="4"/>
+     <path d="M250 15 V24"/>
+     <circle cx="250" cy="31" r="7" stroke-width="2.4"/>
     </g>
    </svg>
    <div id="markers"></div>
