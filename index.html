@@ -10,7 +10,7 @@
 .btn{border:1px solid #34465f;border-radius:10px;padding:9px 13px;font-weight:650;background:#1d2b40;transition:.15s}.btn:hover{background:#293b55}.btn.active{background:#0f766e;border-color:#2dd4bf;color:white}.btn.primary{background:#0f766e;border-color:#0f766e}.btn.danger{background:#7f1d1d;border-color:#991b1b}
 .field{width:100%;background:#0c1626;border:1px solid #34465f;border-radius:9px;padding:9px;color:#f8fafc;min-width:0}
 .tab{padding:10px 16px;border-radius:10px;color:#a9b8ca;font-weight:700}.tab.active{background:#0f766e;color:white}
-.court{position:relative;width:100%;aspect-ratio:50 / 47;background:#c9824d;border:5px solid #f4e7d7;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.court{position:relative;width:100%;aspect-ratio:2 / 1;background:#c9824d;border:5px solid #f4e7d7;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
 .court:before,.court:after{content:none}
 .court-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .marker{position:absolute;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;border:2px solid white;display:grid;place-items:center;font-size:12px;font-weight:900;z-index:4;cursor:pointer;box-shadow:0 1px 5px #0008}
@@ -38,22 +38,15 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
   </div>
   <div class="flex flex-wrap gap-2 mb-3"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
   <div id="court" class="court" aria-label="Basketball half court" onclick="courtClick(event)">
-   <svg class="court-lines" viewBox="0 0 500 470" preserveAspectRatio="none">
-    <!-- Regulation half-court: 50 ft wide by 47 ft from baseline to midcourt -->
+   <svg class="court-lines" viewBox="0 0 500 250" preserveAspectRatio="none">
+    <!-- Close-up of the basket end: baseline, hoop, and regulation three-point shape -->
     <g fill="none" stroke="#fff4e8" stroke-width="2.4">
-     <path d="M0 0 H500 M0 0 V470 M500 0 V470"/>
-     <!-- NBA/FIBA-style lane and free-throw circle -->
-     <path d="M170 0 V190 H330 V0"/>
-     <path d="M170 190 A80 80 0 0 0 330 190"/>
-     <path d="M170 190 A80 80 0 0 1 330 190" stroke-dasharray="7 6"/>
-     <!-- Three-point corners and 23 ft 9 in arc (22 ft in the corners) -->
-     <path d="M30 0 V142.2 A237.5 237.5 0 0 1 470 142.2 V0"/>
-     <!-- Restricted-area arc, rim, and backboard -->
-     <path d="M210 52.5 A40 40 0 0 0 290 52.5"/>
+     <path d="M0 0 H500 M0 0 V250 M500 0 V250"/>
+     <!-- Corner three-point segments and the arc, curving outward into the court -->
+     <path d="M30 0 V142 C75 230 425 230 470 142 V0"/>
+     <!-- Backboard and rim -->
      <path d="M220 31 H280" stroke-width="4"/>
      <circle cx="250" cy="52.5" r="7.5"/>
-     <!-- Center circle at the far end of the visible half court -->
-     <path d="M190 470 A60 60 0 0 1 310 470"/>
     </g>
    </svg>
    <div id="markers"></div>
