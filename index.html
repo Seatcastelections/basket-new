@@ -10,14 +10,14 @@
 .btn{border:1px solid #34465f;border-radius:10px;padding:9px 13px;font-weight:650;background:#1d2b40;transition:.15s}.btn:hover{background:#293b55}.btn.active{background:#0f766e;border-color:#2dd4bf;color:white}.btn.primary{background:#0f766e;border-color:#0f766e}.btn.danger{background:#7f1d1d;border-color:#991b1b}
 .field{width:100%;background:#0c1626;border:1px solid #34465f;border-radius:9px;padding:9px;color:#f8fafc;min-width:0}
 .tab{padding:10px 16px;border-radius:10px;color:#a9b8ca;font-weight:700}.tab.active{background:#0f766e;color:white}
-.court{position:relative;width:100%;aspect-ratio:1.65;background:#c9824d;border:5px solid #f4e7d7;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.court{position:relative;width:100%;aspect-ratio:50 / 47;background:#c9824d;border:5px solid #f4e7d7;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
 .court:before,.court:after{content:none}
 .court-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .marker{position:absolute;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;border:2px solid white;display:grid;place-items:center;font-size:12px;font-weight:900;z-index:4;cursor:pointer;box-shadow:0 1px 5px #0008}
 .marker.make{background:#22c55e;color:#06230f}.marker.miss{background:#ef4444;color:white}.marker.selected{outline:3px solid #facc15;outline-offset:2px}
 table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;background:#1a2940}td,th{padding:11px 12px;border-bottom:1px solid #26364d}tbody tr:hover{background:#1a2940}
 .stat{background:#0c1626;border:1px solid #26364d;border-radius:12px;padding:13px}.stat strong{display:block;font-size:23px;margin-top:3px}
-@media(max-width:700px){.court{aspect-ratio:1.2}.marker{width:19px;height:19px}.hide-mobile{display:none}}
+@media(max-width:700px){.marker{width:19px;height:19px}.hide-mobile{display:none}}
 </style></head>
 <body class="min-h-screen">
 <div class="max-w-7xl mx-auto p-3 sm:p-6">
@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
      <path d="M170 190 A80 80 0 0 0 330 190"/>
      <path d="M170 190 A80 80 0 0 1 330 190" stroke-dasharray="7 6"/>
      <!-- Three-point corners and 23 ft 9 in arc (22 ft in the corners) -->
-     <path d="M30 0 V142.2 A237.5 237.5 0 0 0 470 142.2 V0"/>
+     <path d="M30 0 V142.2 A237.5 237.5 0 0 1 470 142.2 V0"/>
      <!-- Restricted-area arc, rim, and backboard -->
      <path d="M210 52.5 A40 40 0 0 0 290 52.5"/>
      <path d="M220 31 H280" stroke-width="4"/>
@@ -99,7 +99,9 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
 </div>
 <script>
 const STORE='basketNewShotMap_v1';
-const blankPlayer=i=>({id:i+1,num:i+1,name:'Player '+(i+1),shots:[]});
+const ROSTER_NAMES=['Chewy','Whit','Hugo','Mason','Aiden','Riley','Ellvin','Eli','CJ','Parker','Tyson','Harrison'];
+const blankPlayer=i=>({id:i+1,num:i+1,name:ROSTER_NAMES[i]||('Player '+(i+1)),shots:[]});
+function applyDefaultNames(list){return list.map((p,i)=>({...p,name:(!p.name||p.name===('Player '+(i+1)))?(ROSTER_NAMES[i]||p.name):p.name}));}
 let players=Array.from({length:12},(_,i)=>blankPlayer(i));
 let passes=[],selectedShotId=null,options={fadeaway:false,contested:false},shotCounter=1;
 function save(){try{localStorage.setItem(STORE,JSON.stringify({version:1,players,passes,shotCounter}));document.getElementById('saveStatus').textContent='Saved locally';}catch(e){document.getElementById('saveStatus').textContent='Could not save';}}
@@ -133,8 +135,8 @@ function renderPasses(){const done=passes.filter(x=>x.outcome==='Completed').len
 function person(id){const p=player(id);return p?'#'+p.num+' · '+esc(p.name):'Unknown';}
 function renderStats(){const all=players.flatMap(p=>p.shots.map(s=>({...s,player:p}))),made=all.filter(s=>s.make),three=all.filter(s=>s.type==='3PT'),completed=passes.filter(x=>x.outcome==='Completed').length;const pts=made.reduce((n,s)=>n+(s.type==='3PT'?3:2),0),assists=passes.filter(x=>x.assist&&x.outcome==='Completed').length;document.getElementById('teamCards').innerHTML=[['Team points',pts],['Shots',all.length],['Assists',assists],['Pass completion',pct(completed,passes.length)]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');document.getElementById('playerStats').innerHTML=players.map(p=>{const s=stats(p);return '<tr><td class="font-semibold">#'+p.num+' · '+esc(p.name)+'</td><td>'+s.pts+'</td><td>'+s.fgm+'/'+s.fga+'</td><td>'+pct(s.fgm,s.fga)+'</td><td>'+s.twoM+'/'+s.twoA+'</td><td>'+pct(s.twoM,s.twoA)+'</td><td>'+s.threeM+'/'+s.threeA+'</td><td>'+pct(s.threeM,s.threeA)+'</td><td>'+s.layups+'</td><td>'+s.fade+'</td><td>'+s.cont+'</td></tr>';}).join('');document.getElementById('passingStats').innerHTML=players.map(p=>{const sent=passes.filter(x=>x.from===p.id),c=sent.filter(x=>x.outcome==='Completed').length,i=sent.filter(x=>x.outcome==='Intercepted').length,a=sent.filter(x=>x.assist&&x.outcome==='Completed').length;return '<tr><td class="font-semibold">#'+p.num+' · '+esc(p.name)+'</td><td>'+sent.length+'</td><td>'+c+'</td><td>'+i+'</td><td>'+pct(c,sent.length)+'</td><td>'+a+'</td></tr>';}).join('');}
 function exportBackup(){const data={app:'Basketball Shot Map',version:1,exportedAt:new Date().toISOString(),players,passes,shotCounter};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='basketball-shot-map-backup.json';a.click();URL.revokeObjectURL(url);}
-function importBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.players)||d.players.length!==12||!Array.isArray(d.passes))throw Error('This file is not a compatible 12-player shot map backup.');players=d.players.map((p,i)=>({...blankPlayer(i),...p,shots:Array.isArray(p.shots)?p.shots:[]}));passes=d.passes;shotCounter=Number(d.shotCounter)||1;selectedShotId=null;save();renderAll();alert('Backup imported successfully.');}catch(err){alert('Could not import backup: '+err.message);}e.target.value='';};reader.readAsText(file);}
+function importBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.players)||d.players.length!==12||!Array.isArray(d.passes))throw Error('This file is not a compatible 12-player shot map backup.');players=applyDefaultNames(d.players.map((p,i)=>({...blankPlayer(i),...p,shots:Array.isArray(p.shots)?p.shots:[]})));passes=d.passes;shotCounter=Number(d.shotCounter)||1;selectedShotId=null;save();renderAll();alert('Backup imported successfully.');}catch(err){alert('Could not import backup: '+err.message);}e.target.value='';};reader.readAsText(file);}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-try{const raw=localStorage.getItem(STORE);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.players)&&d.players.length===12){players=d.players.map((p,i)=>({...blankPlayer(i),...p,shots:Array.isArray(p.shots)?p.shots:[]}));passes=Array.isArray(d.passes)?d.passes:[];shotCounter=Number(d.shotCounter)||1;}}}catch(e){}
+try{const raw=localStorage.getItem(STORE);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.players)&&d.players.length===12){players=applyDefaultNames(d.players.map((p,i)=>({...blankPlayer(i),...p,shots:Array.isArray(p.shots)?p.shots:[]})));passes=Array.isArray(d.passes)?d.passes:[];shotCounter=Number(d.shotCounter)||1;}}}catch(e){}
 syncAssistOption();renderAll();
 </script></body></html>
