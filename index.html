@@ -39,12 +39,16 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
   <div class="flex flex-wrap gap-2 mb-3"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
   <div id="court" class="court" aria-label="Basketball half court" onclick="courtClick(event)">
    <svg class="court-lines" viewBox="0 0 500 250" preserveAspectRatio="none">
-    <!-- Close-up of the basket end: baseline, hoop, and regulation three-point shape -->
-    <g fill="none" stroke="#fff4e8" stroke-width="2.4">
+    <!-- High-school-style basket-end court: standard rectangular lane and free-throw circle -->
+    <g stroke="#fff4e8" stroke-width="2.4" fill="none">
      <path d="M0 0 H500 M0 0 V250 M500 0 V250"/>
-     <!-- Corner three-point segments and the arc, curving outward into the court -->
+     <!-- Three-point line -->
      <path d="M30 0 V142 C75 230 425 230 470 142 V0"/>
-     <!-- Backboard and rim -->
+     <!-- Paint / lane: 12-foot-wide key extending 19 feet from the baseline -->
+     <path d="M190 0 V112 H310 V0"/>
+     <!-- Free-throw circle centered on the foul line -->
+     <circle cx="250" cy="112" r="60"/>
+     <!-- Backboard and hoop -->
      <path d="M220 31 H280" stroke-width="4"/>
      <circle cx="250" cy="52.5" r="7.5"/>
     </g>
