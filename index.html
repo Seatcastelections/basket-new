@@ -39,20 +39,19 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
   <div class="flex flex-wrap gap-2 mb-3"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
   <div id="court" class="court" aria-label="Basketball half court" onclick="courtClick(event)">
    <svg class="court-lines" viewBox="0 0 500 250" preserveAspectRatio="none">
-    <!-- Basket-end high school court markings -->
+    <!-- Consistent scale: 500 px = 50 ft across; 250 px = 25 ft of court depth -->
     <g stroke="#fff4e8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
      <path d="M0 0 H500 M0 0 V250 M500 0 V250"/>
-     <!-- Three-point line: straight corner sections and a broad arc -->
-     <path d="M30 0 V142 C75 230 425 230 470 142 V0"/>
-     <!-- Standard rectangular lane -->
-     <path d="M190 0 V112 H310 V0"/>
-     <!-- Free-throw circle: solid inside the lane, dashed outside -->
-     <path d="M190 112 A60 60 0 0 0 310 112"/>
-     <path d="M310 112 A60 60 0 0 0 190 112" stroke-dasharray="7 7"/>
-     <!-- Backboard at the baseline end; rim projects a short distance into court -->
-     <path d="M222 15 H278" stroke-width="4"/>
-     <path d="M250 15 V24"/>
-     <circle cx="250" cy="31" r="7" stroke-width="2.4"/>
+     <!-- High-school three-point line: 19 ft 9 in radius from the basket -->
+     <path d="M52.5 0 V52.5 A197.5 197.5 0 0 0 447.5 52.5 V0"/>
+     <!-- 12-foot-wide, 19-foot-deep high-school lane -->
+     <path d="M190 0 V190 H310 V0"/>
+     <!-- Six-foot free-throw circle, split at the foul line -->
+     <path d="M190 190 A60 60 0 0 0 310 190"/>
+     <path d="M310 190 A60 60 0 0 0 190 190" stroke-dasharray="7 7"/>
+     <!-- Backboard and regulation hoop location -->
+     <path d="M222 40 H278" stroke-width="4"/>
+     <circle cx="250" cy="52.5" r="7.5" stroke-width="2.4"/>
     </g>
    </svg>
    <div id="markers"></div>
