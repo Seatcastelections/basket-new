@@ -5,6 +5,7 @@
 <title>Basketball Shot Map</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
+body.read-only aside,body.read-only .edit-only,body.read-only #doneBtn,body.read-only #reviewPanel button,body.read-only #shotLog button{display:none!important}body.read-only #court{cursor:default!important}
 :root{color-scheme:dark}*{box-sizing:border-box}body{background:#0b1220;color:#e5eaf2;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 .panel{background:#131e30;border:1px solid #26364d;border-radius:16px}.muted{color:#93a4ba}
 .btn{border:1px solid #34465f;border-radius:10px;padding:9px 13px;font-weight:650;background:#1d2b40;transition:.15s}.btn:hover{background:#293b55}.btn.active{background:#0f766e;border-color:#2dd4bf;color:white}.btn.primary{background:#0f766e;border-color:#0f766e}.btn.danger{background:#7f1d1d;border-color:#991b1b}
@@ -24,16 +25,16 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
 <div class="max-w-7xl mx-auto p-3 sm:p-6">
 <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
  <div><div class="text-xs uppercase tracking-[.2em] text-teal-400 font-bold">Basketball tools</div><h1 class="text-2xl sm:text-3xl font-black tracking-tight">Basketball Shot Map</h1><p class="muted text-sm mt-1">Track each game separately and keep season totals.</p></div>
- <div class="flex flex-wrap gap-2"><button class="btn" onclick="shareTeam()">Share team</button><button class="btn" onclick="exportBackup()">Export backup</button><label class="btn cursor-pointer">Import backup<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"></label><span id="saveStatus" class="text-xs muted self-center px-2">Saved locally</span></div>
+ <div class="flex flex-wrap gap-2"><button class="btn" onclick="shareTeam()">Share team (editable)</button><button class="btn primary" onclick="shareViewOnly()">Share view-only</button><button class="btn" onclick="exportBackup()">Export backup</button><label class="btn cursor-pointer">Import backup<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"></label><span id="saveStatus" class="text-xs muted self-center px-2">Saved locally</span></div>
 </header>
 
 <div class="panel p-3 sm:p-4 mb-5 flex flex-wrap items-end gap-3">
  <label class="text-xs muted flex-1 min-w-40">Team<select id="teamSelect" class="field mt-1" onchange="switchTeam(this.value)"></select></label>
- <button class="btn primary" onclick="newTeam()">+ New team</button>
- <button class="btn" onclick="renameTeam()">Rename team</button>
+ <button class="btn primary edit-only" onclick="newTeam()">+ New team</button>
+ <button class="btn edit-only" onclick="renameTeam()">Rename team</button>
  <label class="text-xs muted flex-1 min-w-40">Current game<select id="gameSelect" class="field mt-1" onchange="switchGame(this.value)"></select></label>
- <button class="btn primary" onclick="newGame()">+ New game</button>
- <button class="btn" onclick="renameGame()">Rename game</button>
+ <button class="btn primary edit-only" onclick="newGame()">+ New game</button>
+ <button class="btn edit-only" onclick="renameGame()">Rename game</button>
  <span id="gameCount" class="text-xs muted self-center"></span>
 </div>
 <nav class="flex gap-2 p-1 panel mb-5 w-fit"><button class="tab active" data-page="shots" onclick="showPage('shots')">Shot Map</button><button class="tab" data-page="stats" onclick="showPage('stats')">Statistics</button><button class="tab" data-page="overall" onclick="showPage('overall')">Overall</button></nav>
@@ -41,13 +42,13 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
 <section id="page-shots">
 <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,.8fr)] gap-4">
  <div class="panel p-3 sm:p-5">
-  <div class="flex flex-wrap justify-between gap-3 items-center mb-4"><div><h2 class="font-bold text-lg" id="mapGameTitle">Game 1 shot map</h2><p class="muted text-xs">Choose a player and shot result, then tap the court.</p></div><div class="flex gap-2 flex-wrap"><button class="btn" onclick="undoShot()">Undo last shot</button><button id="doneBtn" class="btn primary" onclick="finishGame()">Done with game</button></div></div>
-  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+  <div class="flex flex-wrap justify-between gap-3 items-center mb-4"><div><h2 class="font-bold text-lg" id="mapGameTitle">Game 1 shot map</h2><p class="muted text-xs">Choose a player and shot result, then tap the court.</p></div><div class="flex gap-2 flex-wrap"><button class="btn edit-only" onclick="undoShot()">Undo last shot</button><button id="doneBtn" class="btn primary edit-only" onclick="finishGame()">Done with game</button></div></div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3 edit-only">
    <label class="text-xs muted">Active player<select id="activePlayer" class="field mt-1" onchange="renderAll()"></select></label>
    <label class="text-xs muted">Shot type<select id="shotType" class="field mt-1"><option value="2PT">2-pointer</option><option value="3PT">3-pointer</option><option value="Layup">Layup (2 points)</option></select></label>
    <label class="text-xs muted">Result<select id="shotResult" class="field mt-1"><option value="make">Made</option><option value="miss">Missed</option></select></label>
   </div>
-  <div class="flex flex-wrap gap-2 mb-3"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
+  <div class="flex flex-wrap gap-2 mb-3 edit-only"><button id="fadeBtn" class="btn" onclick="toggleOption('fadeaway')">Fadeaway: Off</button><button id="contestBtn" class="btn" onclick="toggleOption('contested')">Contested: Off</button><button class="btn" onclick="clearOptions()">Reset options</button></div>
   <div id="court" class="court" aria-label="Basketball court" onclick="courtClick(event)">
    <svg class="court-lines" viewBox="0 0 500 250" preserveAspectRatio="none">
     <!-- Consistent scale: 500 px = 50 ft across; 250 px = 25 ft of court depth -->
@@ -67,7 +68,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap}th{color:#9fb0c5;fo
    </svg>
    <div id="markers"></div>
   </div>
-  <div id="reviewPanel" class="panel p-3 mt-3 hidden"><div class="flex flex-wrap items-end gap-3"><div class="flex-1 min-w-36"><label class="text-xs muted">Shot filter<select id="shotFilter" class="field mt-1" onchange="setReviewFilter(this.value)"><option value="all">All shots</option><option value="fadeaway">Fadeaway shots only</option><option value="contested">Contested shots only</option></select></label></div><div class="flex-1 min-w-36"><label class="text-xs muted">Shot map view<select id="mapMode" class="field mt-1" onchange="setMapMode(this.value)"><option value="team">Entire team</option><option value="player">One player at a time</option></select></label></div><div id="reviewPlayerWrap" class="flex-1 min-w-36 hidden"><label class="text-xs muted">Player<select id="reviewPlayer" class="field mt-1" onchange="renderCourt()"></select></label></div><button class="btn" onclick="reopenGame()">Reopen game for editing</button></div></div><div class="flex flex-wrap gap-4 text-xs muted mt-3"><span><i class="inline-block w-3 h-3 rounded-full bg-green-500 mr-1"></i>Made</span><span><i class="inline-block w-3 h-3 rounded-full bg-red-500 mr-1"></i>Missed</span><span>Tap a marker to edit or delete it.</span></div>
+  <div id="reviewPanel" class="panel p-3 mt-3 hidden"><div class="flex flex-wrap items-end gap-3"><div class="flex-1 min-w-36"><label class="text-xs muted">Shot filter<select id="shotFilter" class="field mt-1" onchange="setReviewFilter(this.value)"><option value="all">All shots</option><option value="fadeaway">Fadeaway shots only</option><option value="contested">Contested shots only</option></select></label></div><div class="flex-1 min-w-36"><label class="text-xs muted">Shot map view<select id="mapMode" class="field mt-1" onchange="setMapMode(this.value)"><option value="team">Entire team</option><option value="player">One player at a time</option></select></label></div><div id="reviewPlayerWrap" class="flex-1 min-w-36 hidden"><label class="text-xs muted">Player<select id="reviewPlayer" class="field mt-1" onchange="renderCourt()"></select></label></div><button class="btn" class="edit-only" onclick="reopenGame()">Reopen game for editing</button></div></div><div class="flex flex-wrap gap-4 text-xs muted mt-3"><span><i class="inline-block w-3 h-3 rounded-full bg-green-500 mr-1"></i>Made</span><span><i class="inline-block w-3 h-3 rounded-full bg-red-500 mr-1"></i>Missed</span><span>Tap a marker to edit or delete it.</span></div>
  </div>
  <aside class="panel p-4">
   <h2 class="font-bold text-lg mb-1">Selected shot</h2><p class="muted text-xs mb-4">Select a dot on the court to change its details.</p>
@@ -104,7 +105,7 @@ const STORE='basketNewShotMap_v1';
 const ROSTER_NAMES=['Chewy','Whit','Hugo','Mason','Aiden','Riley','Ellvin','Eli','CJ','Parker','Tyson','Harrison'];
 const makeRoster=()=>Array.from({length:12},(_,i)=>({id:i+1,num:i+1,name:ROSTER_NAMES[i]||('Player '+(i+1))}));
 let teams=[{id:1,name:'Team 1',players:makeRoster()}],games=[{id:1,teamId:1,name:'Game 1',shots:[],completed:false}];
-let selectedTeamId=1,selectedGameId=1,selectedShotId=null,options={fadeaway:false,contested:false},shotCounter=1,statsScope='game',reviewFilter='all',mapMode='team';
+let selectedTeamId=1,selectedGameId=1,selectedShotId=null,options={fadeaway:false,contested:false},shotCounter=1,statsScope='game',reviewFilter='all',mapMode='team',readOnly=false;
 const currentTeam=()=>teams.find(t=>t.id===selectedTeamId)||teams[0];
 const currentGame=()=>games.find(g=>g.id===selectedGameId&&g.teamId===selectedTeamId)||games.find(g=>g.teamId===selectedTeamId)||games[0];
 const player=id=>currentTeam().players.find(p=>p.id===Number(id));
@@ -120,17 +121,17 @@ function addPlayer(){const roster=currentTeam().players;if(roster.length>=15){al
 function toggleOption(k){options[k]=!options[k];renderOptions();}
 function clearOptions(){options={fadeaway:false,contested:false};renderOptions();}
 function renderOptions(){document.getElementById('fadeBtn').textContent='Fadeaway: '+(options.fadeaway?'On':'Off');document.getElementById('contestBtn').textContent='Contested: '+(options.contested?'On':'Off');document.getElementById('fadeBtn').classList.toggle('active',options.fadeaway);document.getElementById('contestBtn').classList.toggle('active',options.contested);}
-function courtClick(e){if(currentGame().completed){alert('This game is marked done. Reopen it to add or edit shots.');return;}if(e.target.closest('.marker'))return;const r=document.getElementById('court').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,pid=Number(document.getElementById('activePlayer').value);if(!player(pid))return;currentGame().shots.push({id:shotCounter++,playerId:pid,x,y,type:document.getElementById('shotType').value,make:document.getElementById('shotResult').value==='make',fadeaway:options.fadeaway,contested:options.contested});selectedShotId=null;save();renderAll();}
-function selectShot(id){if(currentGame().completed)return;selectedShotId=Number(id);renderAll();}
+function courtClick(e){if(readOnly)return;if(currentGame().completed){alert('This game is marked done. Reopen it to add or edit shots.');return;}if(e.target.closest('.marker'))return;const r=document.getElementById('court').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,pid=Number(document.getElementById('activePlayer').value);if(!player(pid))return;currentGame().shots.push({id:shotCounter++,playerId:pid,x,y,type:document.getElementById('shotType').value,make:document.getElementById('shotResult').value==='make',fadeaway:options.fadeaway,contested:options.contested});selectedShotId=null;save();renderAll();}
+function selectShot(id){if(readOnly||currentGame().completed)return;selectedShotId=Number(id);renderAll();}
 function currentShot(){return currentGame().shots.find(s=>s.id===selectedShotId);}
-function updateShot(key,value){const s=currentShot();if(!s||currentGame().completed)return;s[key]=value;save();renderAll();}
-function deleteShot(id){if(currentGame().completed)return;const g=currentGame();g.shots=g.shots.filter(s=>s.id!==Number(id));if(selectedShotId===Number(id))selectedShotId=null;save();renderAll();}
-function undoShot(){const g=currentGame();if(g.completed||!g.shots.length)return;g.shots.pop();selectedShotId=null;save();renderAll();}
-function clearPlayerShots(){const pid=Number(document.getElementById('activePlayer').value),p=player(pid);if(!p||currentGame().completed)return;if(!confirm('Delete all '+p.name+' shots from '+currentGame().name+'?'))return;currentGame().shots=currentGame().shots.filter(s=>s.playerId!==pid);selectedShotId=null;save();renderAll();}
-function renamePlayer(){const p=player(document.getElementById('activePlayer').value);if(!p)return;const v=document.getElementById('playerName').value.trim();if(v)p.name=v;save();renderAll();}
-function renamePlayerNumber(){const p=player(document.getElementById('activePlayer').value);if(!p)return;const field=document.getElementById('playerNumber'),v=Number(field.value);if(field.value.trim()===''||!Number.isInteger(v)||v<0||v>99){alert('Enter a whole-number jersey number from 0 to 99.');field.value=p.num;return;}p.num=v;save();renderAll();}
-function finishGame(){const g=currentGame();if(!g.shots.length&&!confirm('There are no shots recorded. Mark this game done anyway?'))return;g.completed=true;selectedShotId=null;reviewFilter='all';mapMode='team';save();renderAll();}
-function reopenGame(){currentGame().completed=false;save();renderAll();}
+function updateShot(key,value){if(readOnly)return;const s=currentShot();if(!s||currentGame().completed)return;s[key]=value;save();renderAll();}
+function deleteShot(id){if(readOnly||currentGame().completed)return;const g=currentGame();g.shots=g.shots.filter(s=>s.id!==Number(id));if(selectedShotId===Number(id))selectedShotId=null;save();renderAll();}
+function undoShot(){if(readOnly)return;const g=currentGame();if(g.completed||!g.shots.length)return;g.shots.pop();selectedShotId=null;save();renderAll();}
+function clearPlayerShots(){if(readOnly)return;const pid=Number(document.getElementById('activePlayer').value),p=player(pid);if(!p||currentGame().completed)return;if(!confirm('Delete all '+p.name+' shots from '+currentGame().name+'?'))return;currentGame().shots=currentGame().shots.filter(s=>s.playerId!==pid);selectedShotId=null;save();renderAll();}
+function renamePlayer(){if(readOnly)return;const p=player(document.getElementById('activePlayer').value);if(!p)return;const v=document.getElementById('playerName').value.trim();if(v)p.name=v;save();renderAll();}
+function renamePlayerNumber(){if(readOnly)return;const p=player(document.getElementById('activePlayer').value);if(!p)return;const field=document.getElementById('playerNumber'),v=Number(field.value);if(field.value.trim()===''||!Number.isInteger(v)||v<0||v>99){alert('Enter a whole-number jersey number from 0 to 99.');field.value=p.num;return;}p.num=v;save();renderAll();}
+function finishGame(){if(readOnly)return;const g=currentGame();if(!g.shots.length&&!confirm('There are no shots recorded. Mark this game done anyway?'))return;g.completed=true;selectedShotId=null;reviewFilter='all';mapMode='team';save();renderAll();}
+function reopenGame(){if(readOnly)return;currentGame().completed=false;save();renderAll();}
 function setReviewFilter(v){reviewFilter=v;renderCourt();}
 function setMapMode(v){mapMode=v;document.getElementById('reviewPlayerWrap').classList.toggle('hidden',v!=='player');renderCourt();}
 function statsForShots(a){const made=a.filter(s=>s.make),twos=a.filter(s=>s.type!=='3PT'),threes=a.filter(s=>s.type==='3PT');return {fga:a.length,fgm:made.length,pts:made.reduce((n,s)=>n+(s.type==='3PT'?3:2),0),twoA:twos.length,twoM:twos.filter(s=>s.make).length,threeA:threes.length,threeM:threes.filter(s=>s.make).length,layups:a.filter(s=>s.type==='Layup').length,fade:a.filter(s=>s.fadeaway).length,cont:a.filter(s=>s.contested).length};}
@@ -168,6 +169,14 @@ function renderOverall(){
  document.getElementById('overallCards').innerHTML=[['Points',s.pts],['Made shots',s.fgm+'/'+s.fga],['Field goal %',pct(s.fgm,s.fga)],['Games',games.filter(g=>g.teamId===selectedTeamId).length],['2PT made',s.twoM+'/'+s.twoA],['3PT made',s.threeM+'/'+s.threeA],['Layups made',shots.filter(x=>x.type==='Layup'&&x.make).length],['Attempts',s.fga],['Fadeaways',s.fade],['Contested',s.cont]].map(x=>'<div class="stat"><span class="muted text-xs">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
  document.getElementById('overallPlayerStats').innerHTML=t.players.map(p=>{const a=shots.filter(x=>x.playerId===p.id),v=statsForShots(a);return '<tr><td class="font-semibold">#'+p.num+' · '+esc(p.name)+'</td><td>'+v.pts+'</td><td>'+v.fgm+'/'+v.fga+'</td><td>'+pct(v.fgm,v.fga)+'</td><td>'+v.twoM+'/'+v.twoA+'</td><td>'+pct(v.twoM,v.twoA)+'</td><td>'+v.threeM+'/'+v.threeA+'</td><td>'+pct(v.threeM,v.threeA)+'</td><td>'+v.layups+'</td><td>'+v.fade+'</td><td>'+v.cont+'</td></tr>';}).join('');
 }
+async function shareViewOnly(){
+ const snapshot={app:'Basketball Shot Map',version:3,teams:[currentTeam()],games:games.filter(g=>g.teamId===selectedTeamId),selectedTeamId,shotCounter};
+ const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot))));
+ const url=location.href.split('#')[0]+'#view='+encoded;
+ if(url.length>90000){alert('This team has too much data for a share link. Use Export backup instead.');return;}
+ try{if(navigator.share){await navigator.share({title:currentTeam().name+' Basketball Shot Map — View Only',text:'View this basketball team’s shot maps and stats (view only):',url});}else{await navigator.clipboard.writeText(url);alert('View-only link copied! Send it to the person you want to share with.');}}
+ catch(e){if(e.name!=='AbortError'){try{await navigator.clipboard.writeText(url);alert('View-only link copied!');}catch(_){prompt('Copy this view-only link:',url);}}}
+}
 async function shareTeam(){
  const snapshot={app:'Basketball Shot Map',version:3,teams:[currentTeam()],games:games.filter(g=>g.teamId===selectedTeamId),selectedTeamId,shotCounter};
  const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot))));
@@ -181,6 +190,6 @@ function exportBackup(){const data={app:'Basketball Shot Map',version:3,exported
 function importBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.games)||!d.games.length)throw Error('Backup has no saved games.');if(Array.isArray(d.teams)){teams=d.teams;games=d.games;selectedTeamId=Number(d.selectedTeamId)||teams[0].id;}else{const roster=Array.isArray(d.players)?d.players.slice(0,15):makeRoster();teams=[{id:1,name:'Team 1',players:roster}];games=d.games.map(g=>({...g,teamId:1}));selectedTeamId=1;}selectedGameId=games.find(g=>g.teamId===selectedTeamId)?.id||games[0].id;shotCounter=Number(d.shotCounter)||1;selectedShotId=null;save();renderAll();alert('Backup imported successfully.');}catch(err){alert('Could not import backup: '+err.message);}e.target.value='';};reader.readAsText(file);}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function migrateLegacy(d){if(Array.isArray(d.teams)&&d.teams.length){teams=d.teams;games=Array.isArray(d.games)?d.games:games;selectedTeamId=Number(d.selectedTeamId)||teams[0].id;selectedGameId=Number(d.selectedGameId)||games.find(g=>g.teamId===selectedTeamId)?.id||games[0].id;shotCounter=Number(d.shotCounter)||1;return;}if(Array.isArray(d.players)){const roster=d.players.slice(0,15).map((p,i)=>({id:Number(p.id)||i+1,num:Number(p.num)||i+1,name:p.name||ROSTER_NAMES[i]||('Player '+(i+1))}));teams=[{id:1,name:'Team 1',players:roster}];if(Array.isArray(d.games)&&d.games.length)games=d.games.map(g=>({...g,teamId:1,completed:!!g.completed}));else{const shots=d.players.flatMap((p,i)=>(Array.isArray(p.shots)?p.shots:[]).map(s=>({...s,playerId:Number(p.id)||i+1})));games=[{id:1,teamId:1,name:'Game 1',shots,completed:false}];}selectedTeamId=1;selectedGameId=Number(d.selectedGameId)||games[0].id;shotCounter=Number(d.shotCounter)||Math.max(1,...games.flatMap(g=>g.shots).map(s=>Number(s.id)||0))+1;}}
-try{const shared=location.hash.match(/#shared=([^&]+)/);if(shared){const d=JSON.parse(decodeURIComponent(escape(atob(shared[1]))));if(Array.isArray(d.teams)&&Array.isArray(d.games)){teams=d.teams;games=d.games;selectedTeamId=Number(d.selectedTeamId)||teams[0].id;selectedGameId=games.find(g=>g.teamId===selectedTeamId)?.id||games[0].id;shotCounter=Number(d.shotCounter)||1;history.replaceState(null,'',location.pathname+location.search);save();}}else{const raw=localStorage.getItem(STORE);if(raw)migrateLegacy(JSON.parse(raw));}}catch(e){console.error('Could not load shared team',e);}
+try{const view=location.hash.match(/#view=([^&]+)/),shared=location.hash.match(/#shared=([^&]+)/);if(view||shared){readOnly=!!view;document.body.classList.toggle('read-only',readOnly);const d=JSON.parse(decodeURIComponent(escape(atob((view||shared)[1]))));if(Array.isArray(d.teams)&&Array.isArray(d.games)){teams=d.teams;games=d.games;selectedTeamId=Number(d.selectedTeamId)||teams[0].id;selectedGameId=games.find(g=>g.teamId===selectedTeamId)?.id||games[0].id;shotCounter=Number(d.shotCounter)||1;history.replaceState(null,'',location.pathname+location.search);if(!readOnly)save();}}else{const raw=localStorage.getItem(STORE);if(raw)migrateLegacy(JSON.parse(raw));}}catch(e){console.error('Could not load shared team',e);}
 renderAll();
 </script></body></html>
