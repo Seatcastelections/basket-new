@@ -134,7 +134,8 @@ function finishGame(){if(readOnly)return;const g=currentGame();if(!g.shots.lengt
 function reopenGame(){if(readOnly)return;currentGame().completed=false;save();renderAll();}
 function setReviewFilter(v){reviewFilter=v;renderCourt();}
 function setMapMode(v){mapMode=v;document.getElementById('reviewPlayerWrap').classList.toggle('hidden',v!=='player');renderCourt();}
-function isInPaint(s){return Number(s.x)>=38&&Number(s.x)<=62&&Number(s.y)<=76;}\nfunction statsForShots(a){const made=a.filter(s=>s.make),twos=a.filter(s=>s.type!=='3PT'),threes=a.filter(s=>s.type==='3PT');return {fga:a.length,fgm:made.length,pts:made.reduce((n,s)=>n+(s.type==='3PT'?3:2),0),pip:made.filter(isInPaint).reduce((n,s)=>n+(s.type==='3PT'?3:2),0),twoA:twos.length,twoM:twos.filter(s=>s.make).length,threeA:threes.length,threeM:threes.filter(s=>s.make).length,layups:a.filter(s=>s.type==='Layup').length,fade:a.filter(s=>s.fadeaway).length,cont:a.filter(s=>s.contested).length};}
+function isInPaint(s){return Number(s.x)>=38&&Number(s.x)<=62&&Number(s.y)<=76;}
+function statsForShots(a){const made=a.filter(s=>s.make),twos=a.filter(s=>s.type!=='3PT'),threes=a.filter(s=>s.type==='3PT');return {fga:a.length,fgm:made.length,pts:made.reduce((n,s)=>n+(s.type==='3PT'?3:2),0),pip:made.filter(isInPaint).reduce((n,s)=>n+(s.type==='3PT'?3:2),0),twoA:twos.length,twoM:twos.filter(s=>s.make).length,threeA:threes.length,threeM:threes.filter(s=>s.make).length,layups:a.filter(s=>s.type==='Layup').length,fade:a.filter(s=>s.fadeaway).length,cont:a.filter(s=>s.contested).length};}
 function pct(m,a){return a?(100*m/a).toFixed(1)+'%':'—';}
 function renderAll(){
  const g=currentGame(),t=currentTeam(),teamSel=document.getElementById('teamSelect'),gameSel=document.getElementById('gameSelect');
